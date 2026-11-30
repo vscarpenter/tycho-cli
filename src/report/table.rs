@@ -39,7 +39,7 @@ fn money(cost: rust_decimal::Decimal, precise: bool) -> String {
 
 fn new_table<const N: usize>(header: [&str; N]) -> comfy_table::Table {
     let mut table = comfy_table::Table::new();
-    table.load_preset(comfy_table::presets::UTF8_FULL_CONDENSED);
+    table.load_style(comfy_table::presets::UTF8_FULL_CONDENSED);
     table.set_header(header.to_vec());
     table
 }
