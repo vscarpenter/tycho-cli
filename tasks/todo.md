@@ -1,5 +1,65 @@
 # tycho — task state
 
+## Pricing refresh: 2026-11-11 to 2026-12-01 (2026-12-01), not released
+
+Prompted by Vinny asking to update all of the prices, the day three
+introductory and promotional rates ended. Every rate was verified against
+the vendor's own card on 2026-12-01; the URLs sit in the block comments of
+`pricing/default.toml`. This ran in a cloud session, which needed a new
+`tycho-cli` environment to reach the vendor pages (see below).
+
+- [x] 1: release tracker unavailable: aireleasetracker.com answered 429
+      behind a Vercel bot checkpoint, even in a headless browser. New
+      models came from the vendor pages instead, which list every current
+      model
+- [x] 2: rates collected from Anthropic, OpenAI, Google (AI Studio and
+      Vertex AI), Meta, xAI, Alibaba, Moonshot, and Ollama Cloud, and all
+      121 existing stanzas re-verified. Google, Meta, and xAI moved their
+      docs to aistudio.google.com, dev.meta.ai, and docs.grok.com
+- [x] 3: red: one new test plus new assertions and coverage entries; six
+      tests failed, gemini-4-argon with `left: 2, right: 4`
+- [x] 4: green: gpt-5.6-sol and gpt-daybreak-blue-latest $4/$20 to $5/$30
+      (promotion ended), gemini-4-argon and gemini-4-carbon $2/$10 to
+      $4/$20 (introductory rate ended), gpt-6-rosalind $15/$75 to a
+      promotional $10/$50. New: gpt-6.2-astra, gpt-6.2-sol, gemini-4-neon,
+      gemini-4-hydrogen, qwen4-max, and Ollama pairs for hy4 and
+      inkling-2-small (130 stanzas, from 121)
+- [x] 5: fmt, clippy (`--all-targets -D warnings`), and 228 tests green; a
+      probe of 1M input, output, and cache read for 15 ids, three of them
+      resolving through the '-' boundary, matched hand math ($351.682)
+- [ ] 6: not released: no version bump, no tag. v0.12.3 (the dependency
+      update) is also still untagged, so the next tag can carry both
+
+### Resuming from here
+
+- **Dates to revisit:** gpt-6-rosalind's $10/$50 runs at least through
+  2026-12-31. Gemini 3.8 and 3.6 Flash leave their introductory
+  $0.75/$3.75 on 2027-01-01 for $1.50/$7.50 with $0.15 cache reads. Vertex
+  AI starts a $3.75 cache-write charge for Gemini 4 Neon on 2027-01-12.
+- **qwen4-max's cache_read is a stand-in.** Alibaba publishes its
+  implicit-cache rate only in the Model Studio console ("not 20%"), so the
+  stanza carries the published explicit-hit rate (10% of input, $0.15).
+  Replace it if the console figure becomes public.
+- **The Daybreak aliases could not be re-verified.** Neither
+  gpt-daybreak-*-latest id appears on OpenAI's pricing or deprecations
+  pages any more; their stanzas keep tracking gpt-5.6-sol and
+  gpt-5.6-cyber.
+- **Flat rates reprice history.** tycho keeps one rate per model, so
+  November usage of gpt-5.6-sol, gemini-4-argon, and gemini-4-carbon now
+  prices at the post-promotion rates. The README says so.
+- **Knowingly unpriced (never in the table):** older models still on the
+  cards, such as Claude Opus 4.5, 4.1, and 4 and Sonnet 4.5 and 4, GPT-5.2,
+  GPT-5.1, GPT-5, GPT-4.1, GPT-4o, and o3, Gemini 3.1 Pro and the 2.5 family,
+  and grok-4.5, grok-4.3, and grok-4.20. `doctor` reports any that appear.
+- **Cloud environment:** the session's Default environment could not reach
+  eight of the vendor hosts, so Vinny approved a personal `tycho-cli`
+  environment that keeps the default allowlist and adds
+  aireleasetracker.com, developers.openai.com, ai.google.dev,
+  aistudio.google.com, developer.meta.com, dev.meta.ai, docs.x.ai,
+  docs.grok.com, www.alibabacloud.com, platform.kimi.ai, and ollama.com.
+- The README's OpenAI caveat now says "Fast mode" instead of "Priority",
+  which OpenAI renamed on 2026-07-30.
+
 ## Pricing refresh: releases 2026-10-29 to 2026-11-11 (2026-11-11), released as v0.12.0
 
 Prompted by Vinny asking to update pricing for the models released in the

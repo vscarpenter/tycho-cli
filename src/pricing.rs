@@ -176,6 +176,10 @@ mod tests {
             "gpt-6.1-sol",
             "gpt-6-sol",
             "gpt-6-luna",
+            "gpt-6.2-astra",
+            "gpt-6.2-sol",
+            "gpt-6.2-astra-law",      // resolves onto gpt-6.2-astra
+            "gpt-6.2-sol-healthcare", // resolves onto gpt-6.2-sol
             "gpt-5.6-cyber",
             "gpt-6-cyber",
             "gpt-6-rosalind",
@@ -196,6 +200,8 @@ mod tests {
             "gemini-4-argon-cyber-permissive",
             "gemini-4-carbon",
             "gemini-4-carbon-cyber-permissive",
+            "gemini-4-neon",
+            "gemini-4-hydrogen",
             "gemini-3.8-flash",
             "gemini-3.7-flash",
             "gemini-3.6-flash",
@@ -210,6 +216,8 @@ mod tests {
             "grok-4.6",
             "qwen3.8-max",
             "qwen3.8-flash",
+            "qwen4-max",
+            "qwen4-max-preview", // retired; routes to and resolves onto qwen4-max
             "kimi-k3.1-pro",
             "kimi-k3.1-pro-highspeed",
             "deepseek-v4.1-flash:cloud",
@@ -220,6 +228,8 @@ mod tests {
             "beam:cloud",
             "mimo-v2.6-flash:cloud",
             "mimo-v2.6-pro:cloud",
+            "hy4:cloud",
+            "inkling-2-small:cloud",
         ] {
             assert!(table.lookup(model).is_some(), "missing rates for {model}");
         }
@@ -294,6 +304,9 @@ mod tests {
             ("beam", "0.125", "0.4", "0.015"),
             ("mimo-v2.6-flash", "0.14", "0.28", "0.0028"),
             ("mimo-v2.6-pro", "0.435", "0.87", "0.0036"),
+            // December's new rows.
+            ("hy4", "0.834", "2.501", "0.042"),
+            ("inkling-2-small", "0.3", "1", "0.03"),
         ] {
             for key in [id.to_string(), format!("{id}:cloud")] {
                 let rates = table.lookup(&key).unwrap();
@@ -422,6 +435,7 @@ mod tests {
 
     /// OpenAI's flagship rate card prints a cache-write column at 1.25x input,
     /// and the GPT-5.6 family was repriced after the July verification.
+    /// gpt-5.6-sol's promotional $4/$20 ended on 2026-11-30.
     #[test]
     fn openai_flagships_carry_the_september_rate_card() {
         let table = PricingTable::embedded();
@@ -432,14 +446,15 @@ mod tests {
         assert_eq!(astra.cache_write_1h, dec("12.5"));
         assert_eq!(astra.cache_read, dec("1"));
         let sol = table.lookup("gpt-5.6-sol").unwrap();
-        assert_eq!(sol.input, dec("4"));
-        assert_eq!(sol.output, dec("20"));
-        assert_eq!(sol.cache_write_5m, dec("5"));
-        assert_eq!(sol.cache_read, dec("0.4"));
+        assert_eq!(sol.input, dec("5"));
+        assert_eq!(sol.output, dec("30"));
+        assert_eq!(sol.cache_write_5m, dec("6.25"));
+        assert_eq!(sol.cache_write_1h, dec("6.25"));
+        assert_eq!(sol.cache_read, dec("0.5"));
         // Daybreak aliases track whatever they currently point at.
         assert_eq!(
             table.lookup("gpt-daybreak-blue-latest").unwrap().input,
-            dec("4")
+            dec("5")
         );
         assert_eq!(
             table.lookup("gpt-daybreak-red-latest").unwrap().input,
@@ -477,13 +492,15 @@ mod tests {
         assert_eq!(terra.cache_write_1h, dec("1.25"));
         assert_eq!(terra.cache_read, dec("0.05"));
         // gpt-6-rosalind is the trusted-access life sciences model. No other
-        // gpt-6 key is a '-' prefix of it, so it needs its own stanza.
+        // gpt-6 key is a '-' prefix of it, so it needs its own stanza. Its
+        // $10/$50 is promotional pricing that runs at least through
+        // 2026-12-31.
         let rosalind = table.lookup("gpt-6-rosalind").unwrap();
-        assert_eq!(rosalind.input, dec("15"));
-        assert_eq!(rosalind.output, dec("75"));
-        assert_eq!(rosalind.cache_write_5m, dec("18.75"));
-        assert_eq!(rosalind.cache_write_1h, dec("18.75"));
-        assert_eq!(rosalind.cache_read, dec("1.5"));
+        assert_eq!(rosalind.input, dec("10"));
+        assert_eq!(rosalind.output, dec("50"));
+        assert_eq!(rosalind.cache_write_5m, dec("12.5"));
+        assert_eq!(rosalind.cache_write_1h, dec("12.5"));
+        assert_eq!(rosalind.cache_read, dec("1"));
         // The two older Rosalind ids print no cache-write charge, so their
         // write buckets match input.
         for id in ["gpt-rosalind-research", "gpt-rosalind-discovery"] {
@@ -496,12 +513,14 @@ mod tests {
         }
     }
 
-    /// Every "cyber" variant sits one '-' boundary past its base model, and
-    /// none bills at the base rate. gpt-5.6-cyber and gpt-5.5-cyber have
-    /// published rates; without its stanza 5.5 Cyber billed at gpt-5.5's
-    /// $5/$30. Vertex AI prices gemini-3.8-flash-cyber at Flash's
-    /// post-introductory rate and gemini-4-argon-cyber-permissive at Argon's,
-    /// with no promotional discount on either.
+    /// Every "cyber" variant sits one '-' boundary past its base model.
+    /// gpt-5.6-cyber and gpt-5.5-cyber have published rates; without its
+    /// stanza 5.5 Cyber billed at gpt-5.5's $5/$30. Vertex AI prices
+    /// gemini-3.8-flash-cyber at Flash's post-introductory rate, with no
+    /// promotional discount. The Argon and Carbon Cyber Permissive builds
+    /// match their bases now that Google's introductory pricing ended on
+    /// 2026-11-30, but keep their stanzas because Google excludes them from
+    /// promotions, so a future discount on a base must not reach them.
     #[test]
     fn cyber_variants_never_inherit_their_base_model_rate() {
         let table = PricingTable::embedded();
@@ -530,11 +549,11 @@ mod tests {
         // Priced now, so it no longer needs a stand-in for doctor's estimate.
         assert_eq!(table.shadow_reference("gemini-3.8-flash-cyber"), None);
         let argon = table.lookup("gemini-4-argon").unwrap();
-        assert_eq!(argon.input, dec("2"));
-        assert_eq!(argon.output, dec("10"));
-        assert_eq!(argon.cache_write_5m, dec("2"));
-        assert_eq!(argon.cache_write_1h, dec("2"));
-        assert_eq!(argon.cache_read, dec("0.1"));
+        assert_eq!(argon.input, dec("4"));
+        assert_eq!(argon.output, dec("20"));
+        assert_eq!(argon.cache_write_5m, dec("4"));
+        assert_eq!(argon.cache_write_1h, dec("4"));
+        assert_eq!(argon.cache_read, dec("0.2"));
         let argon_cyber = table.lookup("gemini-4-argon-cyber-permissive").unwrap();
         assert_eq!(argon_cyber.input, dec("4"));
         assert_eq!(argon_cyber.output, dec("20"));
@@ -548,14 +567,15 @@ mod tests {
         assert_eq!(cyber6.cache_write_5m, dec("25"));
         assert_eq!(cyber6.cache_write_1h, dec("25"));
         assert_eq!(cyber6.cache_read, dec("2"));
-        // Carbon launched at Argon's introductory rate, and its Cyber
-        // Permissive build gets no discount either.
+        // Carbon launched on Argon's introductory schedule, which ended on
+        // 2026-11-30, so it now bills the same $4/$20 as its Cyber
+        // Permissive build.
         let carbon = table.lookup("gemini-4-carbon").unwrap();
-        assert_eq!(carbon.input, dec("2"));
-        assert_eq!(carbon.output, dec("10"));
-        assert_eq!(carbon.cache_write_5m, dec("2"));
-        assert_eq!(carbon.cache_write_1h, dec("2"));
-        assert_eq!(carbon.cache_read, dec("0.1"));
+        assert_eq!(carbon.input, dec("4"));
+        assert_eq!(carbon.output, dec("20"));
+        assert_eq!(carbon.cache_write_5m, dec("4"));
+        assert_eq!(carbon.cache_write_1h, dec("4"));
+        assert_eq!(carbon.cache_read, dec("0.2"));
         let carbon_cyber = table.lookup("gemini-4-carbon-cyber-permissive").unwrap();
         assert_eq!(carbon_cyber.input, dec("4"));
         assert_eq!(carbon_cyber.output, dec("20"));
@@ -701,6 +721,70 @@ mod tests {
         assert_eq!(
             table.lookup("deepseek-v4-flash").unwrap().input,
             dec("0.44")
+        );
+    }
+
+    /// The 2026-12-01 round adds models that no existing key is a '-' prefix
+    /// of, so each goes unpriced without its own stanza. Their variants that
+    /// share every token rate resolve onto them through the '-' boundary:
+    /// OpenAI's Law and Healthcare configurations, Gemini 4 Neon Cyber, and
+    /// the retired qwen4-max-preview, which Alibaba now bills at qwen4-max's
+    /// standard rate.
+    #[test]
+    fn december_releases_carry_their_own_rates() {
+        let table = PricingTable::embedded();
+        let astra = table.lookup("gpt-6.2-astra").unwrap();
+        assert_eq!(astra.input, dec("8"));
+        assert_eq!(astra.output, dec("40"));
+        assert_eq!(astra.cache_write_5m, dec("10"));
+        assert_eq!(astra.cache_write_1h, dec("10"));
+        assert_eq!(astra.cache_read, dec("0.4"));
+        let sol = table.lookup("gpt-6.2-sol").unwrap();
+        assert_eq!(sol.input, dec("2"));
+        assert_eq!(sol.output, dec("10"));
+        assert_eq!(sol.cache_write_5m, dec("2.5"));
+        assert_eq!(sol.cache_write_1h, dec("2.5"));
+        assert_eq!(sol.cache_read, dec("0.1"));
+        for id in ["gpt-6.2-astra-law", "gpt-6.2-astra-healthcare"] {
+            assert_eq!(table.lookup(id).unwrap().input, dec("8"), "{id}");
+        }
+        assert_eq!(
+            table.lookup("gpt-6.2-sol-healthcare").unwrap().output,
+            dec("10")
+        );
+        // Both Gemini models support implicit caching only, so write tokens
+        // bill as plain input.
+        let neon = table.lookup("gemini-4-neon").unwrap();
+        assert_eq!(neon.input, dec("3"));
+        assert_eq!(neon.output, dec("15"));
+        assert_eq!(neon.cache_write_5m, dec("3"));
+        assert_eq!(neon.cache_write_1h, dec("3"));
+        assert_eq!(neon.cache_read, dec("0.15"));
+        assert_eq!(
+            table
+                .lookup("gemini-4-neon-cyber-permissive")
+                .unwrap()
+                .input,
+            dec("3")
+        );
+        let hydrogen = table.lookup("gemini-4-hydrogen").unwrap();
+        assert_eq!(hydrogen.input, dec("1.5"));
+        assert_eq!(hydrogen.output, dec("7.5"));
+        assert_eq!(hydrogen.cache_write_5m, dec("1.5"));
+        assert_eq!(hydrogen.cache_write_1h, dec("1.5"));
+        assert_eq!(hydrogen.cache_read, dec("0.075"));
+        // Explicit cache creation bills at 125% of input. cache_read carries
+        // the explicit-hit rate (10% of input), because Alibaba publishes the
+        // implicit rate only in its console.
+        let qwen4 = table.lookup("qwen4-max").unwrap();
+        assert_eq!(qwen4.input, dec("1.5"));
+        assert_eq!(qwen4.output, dec("4.5"));
+        assert_eq!(qwen4.cache_write_5m, dec("1.875"));
+        assert_eq!(qwen4.cache_write_1h, dec("1.875"));
+        assert_eq!(qwen4.cache_read, dec("0.15"));
+        assert_eq!(
+            table.lookup("qwen4-max-preview").unwrap().output,
+            dec("4.5")
         );
     }
 

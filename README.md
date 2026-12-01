@@ -256,14 +256,20 @@ only meaningful for old transcripts or custom logs that include recorded cost).
   2026-08-11, so no bump is scheduled.
 - Some built-in rates are dated. Gemini 3.8, 3.7, and 3.6 Flash carry
   Google's introductory price through 2026-12-31 (then $1.50/$7.50),
-  `gpt-5.6-sol` carries a promotional rate that ends 2026-11-30,
-  `gemini-4-argon` and `gemini-4-carbon` carry Google's introductory $2/$10
-  through 2026-11-30 (then $4/$20), and Ollama's DeepSeek rows are its weekday peak (12:00
-  to 18:00 UTC) rate with off-peak at half. Override at `~/.config/tycho/pricing.toml` when the
-  calendar or your traffic pattern says otherwise.
+  `gpt-6-rosalind` carries OpenAI's promotional $10/$50, which runs at least
+  through 2026-12-31, and Ollama's DeepSeek rows are its weekday peak (12:00
+  to 18:00 UTC) rate with off-peak at half. Override at
+  `~/.config/tycho/pricing.toml` when the calendar or your traffic pattern
+  says otherwise.
+- tycho keeps one rate per model, so a price change reprices history too.
+  `gpt-5.6-sol`'s promotional $4/$20 and the introductory $2/$10 on
+  `gemini-4-argon` and `gemini-4-carbon` ended on 2026-11-30, so tycho now
+  prices all of their usage, including usage from before 2026-12-01, at the
+  standard $5/$30 and $4/$20.
 - OpenAI subscription-plan usage is not the same as API invoicing. Built-in
   OpenAI prices estimate API-equivalent token cost; override pricing for long
-  context, Batch, Flex, Priority, data residency, or workspace-specific rates.
+  context, Batch, Flex, Fast mode, data residency, or workspace-specific
+  rates.
 - Codex rollouts whose context lines were trimmed (resumed sessions) record
   usage before naming their model. tycho recovers the model from the file's
   first `turn_context` and reports the count as "Codex models backfilled" in
