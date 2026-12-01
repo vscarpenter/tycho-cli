@@ -27,8 +27,10 @@ the vendor's own card on 2026-12-01; the URLs sit in the block comments of
 - [x] 5: fmt, clippy (`--all-targets -D warnings`), and 228 tests green; a
       probe of 1M input, output, and cache read for 15 ids, three of them
       resolving through the '-' boundary, matched hand math ($351.682)
-- [ ] 6: not released: no version bump, no tag. v0.12.3 (the dependency
-      update) is also still untagged, so the next tag can carry both
+- [ ] 6: bumped to 0.13.0 after #5 merged. v0.12.3 (the dependency update
+      from #3, bumped in #4) was never tagged, so v0.13.0 ships both. Tag
+      it from Vinny's machine once the bump merges; a cloud session cannot
+      push tags
 
 ### Resuming from here
 
